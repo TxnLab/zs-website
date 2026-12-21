@@ -6,8 +6,8 @@ Version 2.0 (see LICENSE). The license does not cover:
 
 - The ZeroSignal and TxnLab names, logos and marks (public/zerosignal-*,
   public/favicon*, public/icon-*, public/apple-touch-icon.png,
-  public/og-image.jpg, src/components/zerosignal-logo.tsx). These are
-  trademarks of TxnLab Inc. and may not be used without permission.
+  public/og-image.jpg). These are trademarks of TxnLab Inc. and may not be
+  used without permission.
 - Third-party logos under public/logos/, which belong to their owners and are
   shown only to name the tools and models ZeroSignal works with.
 - The Terms of Service and Privacy Policy text (src/legal/), which is
