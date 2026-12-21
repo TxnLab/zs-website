@@ -1,0 +1,7 @@
+# Supply-chain guard: don't resolve a version until it has been published for
+# 48 hours (in minutes), so a hijacked release is likely caught and pulled first.
+minimumReleaseAge: 2880
+
+# esbuild's install script fetches its platform binary; nothing else needs one.
+onlyBuiltDependencies:
+  - esbuild

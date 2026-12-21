@@ -1,0 +1,19 @@
+---
+/* /terms — the Terms of Service. Legal text, ported verbatim from the
+ * app (see src/legal/terms-of-service.tsx) and rendered to static HTML: no
+ * `client:` directive, so the text is in the served page and no JS ships. */
+import Layout from '../layouts/Layout.astro'
+import { TermsPage } from '../legal/terms-of-service'
+---
+
+<Layout
+  title="Terms of Service — ZeroSignal"
+  description="The terms that govern your use of ZeroSignal, provided by TxnLab Inc."
+  path="/terms"
+>
+  {/* Top padding clears the fixed nav; the article's header carries its own
+      mt-8, so this is the sub-page hero's padding less 32px. */}
+  <main class="zs-pad" style="padding-top:clamp(88px,calc(11vw - 32px),128px);padding-bottom:clamp(56px,6.7vw,96px)">
+    <TermsPage />
+  </main>
+</Layout>

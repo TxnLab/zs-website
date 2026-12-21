@@ -1,0 +1,32 @@
+---
+/* 404 — served by Vercel for any path neither this site nor the app's rewrite
+ * allowlist (vercel.json) claims. Kept out of the index and the sitemap. */
+import Layout from '../layouts/Layout.astro'
+import SubpageHero from '../components/SubpageHero.astro'
+import { LOGIN_URL } from '../site'
+---
+
+<Layout
+  title="Page not found — ZeroSignal"
+  description="We couldn't find the page at this address."
+  path="/404"
+  noindex
+>
+  <main>
+    <SubpageHero>
+      <div class="flex flex-col gap-[clamp(16px,1.5vw,22px)]">
+        <span class="zs-eyebrow">404</span>
+        <h1 class="text-[clamp(40px,4.2vw,60px)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
+          Page not found.
+        </h1>
+        <p class="max-w-[600px] text-[clamp(16px,1.3vw,19px)] leading-[1.5] text-muted-foreground text-pretty">
+          We couldn&rsquo;t find the page at this address.
+        </p>
+        <div class="zs-ctas mt-2 flex items-center gap-3">
+          <a href="/" class="zs-btn zs-btn-secondary px-6">Back to home</a>
+          <a href={LOGIN_URL} class="zs-btn zs-btn-primary px-6">Open chat</a>
+        </div>
+      </div>
+    </SubpageHero>
+  </main>
+</Layout>

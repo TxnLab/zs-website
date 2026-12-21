@@ -1,0 +1,29 @@
+---
+/* The primary app CTA ("Try chat free" / "Sign in to chat" / "Return to
+ * chat"). One <a> per app state; global.css shows only the one matching
+ * `<html data-zs-app>`, which the inline hint script sets before paint. With
+ * no attribute (JS off), the new-visitor link shows. `nav` uses the nav's
+ * labels (full, and short for narrow screens). */
+import { APP_CTAS } from '../site'
+
+interface Props {
+  class: string
+  nav?: boolean
+}
+const { class: className, nav = false } = Astro.props
+---
+
+{
+  APP_CTAS.map(({ state, href, label, nav: navLabel, short }) => (
+    <a href={href} class={className} data-zs-cta={state}>
+      {nav ? (
+        <>
+          <span class="zs-nav-try-full">{navLabel}</span>
+          <span class="zs-nav-try-short">{short}</span>
+        </>
+      ) : (
+        label
+      )}
+    </a>
+  ))
+}

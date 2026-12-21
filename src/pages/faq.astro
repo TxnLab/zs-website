@@ -1,0 +1,85 @@
+---
+/* /faq — every answer open, a sticky index with scroll-spy (client.ts). */
+import Layout from '../layouts/Layout.astro'
+import ClosingBand from '../components/ClosingBand.astro'
+import SubpageHero from '../components/SubpageHero.astro'
+import { FAQ, FAQ_ITEMS } from '../data/faq'
+import { DOCS_URL } from '../site'
+---
+
+<Layout
+  title="FAQ — ZeroSignal"
+  description="Short answers on privacy, payments and the project: what an operator can see, what happens if you lose your passkey, why a privacy tool uses a blockchain, and more."
+  path="/faq"
+>
+  <main>
+    <SubpageHero variant="faq">
+      <div class="flex flex-col gap-[clamp(16px,1.5vw,22px)]">
+        <span class="zs-eyebrow">FAQ</span>
+        <h1 class="text-[clamp(40px,4.2vw,60px)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
+          Questions, answered.
+        </h1>
+        <p class="max-w-[600px] text-[clamp(16px,1.3vw,19px)] leading-[1.5] text-muted-foreground text-pretty">
+          The short versions. Every answer links to the longer one in the docs.
+        </p>
+      </div>
+    </SubpageHero>
+
+    <div class="zs-pad border-t border-(--zs-line-2) pt-[clamp(40px,4.4vw,64px)] pb-[clamp(64px,6.7vw,96px)]">
+      <div class="zs-fgrid mx-auto grid max-w-[1344px] items-start">
+        <nav class="zs-findex flex-col gap-[18px]" aria-label="On this page">
+          <span class="zs-eyebrow">On this page</span>
+          <div class="flex flex-col gap-3 text-[15px] leading-[1.35]">
+            {
+              FAQ_ITEMS.map((q, i) => (
+                <a
+                  class="zs-navlink max-w-[30ch] text-pretty"
+                  style="padding:0;border-radius:0"
+                  href={`#${q.id}`}
+                  data-active={i === 0 ? '1' : '0'}
+                >
+                  {q.q}
+                </a>
+              ))
+            }
+          </div>
+        </nav>
+        <div class="flex flex-col gap-[clamp(44px,3.9vw,56px)]">
+          {
+            FAQ.map((g) => (
+              <section class="flex flex-col" aria-label={g.label}>
+                <div class="border-b border-(--zs-line-2) pb-3.5 font-mono text-[11px] tracking-[0.14em] uppercase text-muted-foreground">
+                  {g.label}
+                </div>
+                {g.items.map((q) => (
+                  <div
+                    id={q.id}
+                    class="flex scroll-mt-[96px] flex-col gap-3 border-b border-(--zs-line-2) py-[clamp(22px,2vw,28px)]"
+                  >
+                    <h3 class="text-[clamp(19px,1.55vw,22px)] leading-[1.25] font-semibold tracking-[-0.015em] text-pretty">
+                      {q.q}
+                    </h3>
+                    <p class="max-w-[66ch] text-[clamp(15.5px,1.1vw,16px)] leading-[1.62] text-muted-foreground text-pretty">
+                      {q.a}{' '}
+                      <a class="zs-link" href={q.href}>
+                        {q.link} →
+                      </a>
+                    </p>
+                  </div>
+                ))}
+              </section>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <ClosingBand
+      title="The rest is in the docs."
+      sub="Threat model, protocol, running an operator. Or skip the reading and see for yourself."
+      subMax="60ch"
+    >
+      <a href={DOCS_URL} class="zs-btn zs-btn-secondary">Read the docs <span aria-hidden="true">↗</span></a>
+    </ClosingBand>
+  </main>
+</Layout>

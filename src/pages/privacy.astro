@@ -1,0 +1,170 @@
+---
+/* /privacy — dealt-cards hero, never collected, who sees what, compared. */
+import Layout from '../layouts/Layout.astro'
+import ClosingBand from '../components/ClosingBand.astro'
+import DealtCard from '../components/DealtCard.astro'
+import HairlineRows from '../components/HairlineRows.astro'
+import SplitSection from '../components/SplitSection.astro'
+import SubpageHero from '../components/SubpageHero.astro'
+import { COMPARED, COMPETITORS, NEVER_COLLECTED, PARTIES, WHO_SEES_WHAT, WHO_SEES_WHAT_COLS } from '../data/privacy'
+import { DOCS } from '../site'
+
+/** ● cyan dot before a clear cell (a background, not an element). */
+const dot =
+  'background:radial-gradient(circle at 4px 50%,var(--zs-accent) 3px,transparent 3.5px);padding-left:16px'
+---
+
+<Layout
+  title="Privacy — ZeroSignal"
+  description="Who sees what, in full. No single party can both identify you and read what you asked: not the relay, not the operator, not the ledger, and not us."
+  path="/privacy"
+>
+  <main>
+    <SubpageHero variant="privacy">
+      <div class="zs-vhero grid">
+        <div class="flex flex-col gap-[clamp(16px,1.5vw,22px)]">
+          <span class="zs-eyebrow">Privacy</span>
+          <h1 class="text-[clamp(40px,4.2vw,60px)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
+            What can be seen, and by whom.
+          </h1>
+          <p class="max-w-[560px] text-[clamp(16px,1.3vw,19px)] leading-[1.5] text-muted-foreground text-pretty">
+            No single party can both identify you and read what you asked. Including us. Here is who sees what, in
+            full.
+          </p>
+        </div>
+        {/* dealt cards: the relay sees an IP, never the address; the ledger the
+            address, never the IP; ZeroSignal nothing. */}
+        <div class="zs-stage" role="img" aria-label="Four cards showing what the relay, the operator, the ledger and ZeroSignal can each see">
+          {
+            PARTIES.map((p, i) => (
+              <DealtCard who={p.who} rows={p.rows} class={`zs-dc zs-dc-${i + 1}`} accent={i === 3} dealIndex={i} />
+            ))
+          }
+        </div>
+      </div>
+    </SubpageHero>
+
+    <SplitSection
+      eyebrow="Never collected"
+      title="Nothing to leak."
+      body="A request for your conversations has nowhere to land. There is no central party to ask."
+    >
+      <HairlineRows rows={NEVER_COLLECTED} />
+    </SplitSection>
+
+    <SplitSection
+      eyebrow="Who sees what"
+      title="Blind is the default."
+      body="Every exposure is deliberate and bounded. No party gets two columns."
+      link={['Full threat model in the docs ↗', DOCS.threatModel]}
+    >
+      <div class="zs-wcard flex flex-col rounded-[18px] bg-card shadow-(--ring-card)">
+        <div
+          class="zs-whead zs-wrow border-b border-(--zs-line) pt-[18px] pb-3.5 font-mono text-[10.5px] tracking-[0.14em] uppercase text-muted-foreground"
+          aria-hidden="true"
+        >
+          <span></span>
+          {WHO_SEES_WHAT_COLS.map((c) => <span>{c}</span>)}
+        </div>
+        {
+          WHO_SEES_WHAT.map((row, i) => (
+            <div
+              class:list={['zs-wrow py-[18px]', i < WHO_SEES_WHAT.length - 1 && 'border-b border-(--zs-line-2)']}
+            >
+              <div class="zs-wwho flex">
+                <span class="text-[16px] font-semibold tracking-[-0.01em]">{row.who}</span>
+                <span class="text-[13px] text-muted-foreground">{row.role}</span>
+              </div>
+              {[row.id, row.prompt, row.pay].map((v, k) => (
+                <div class="zs-wcell grid items-center gap-3">
+                  <span class="zs-wkey font-mono text-[10.5px] tracking-[0.12em] uppercase text-muted-foreground">
+                    {WHO_SEES_WHAT_COLS[k]}
+                  </span>
+                  {v ? (
+                    <span class="text-[14px] text-foreground" style={dot}>
+                      {v}
+                    </span>
+                  ) : (
+                    <span
+                      class="block h-2.5 w-16 rounded-[3px] bg-(--zs-line)"
+                      role="img"
+                      aria-label={`${WHO_SEES_WHAT_COLS[k]}: nothing`}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </SplitSection>
+
+    {/* ---------------- compared ---------------- */}
+    <section
+      class="zs-pad border-t border-(--zs-line-2) pt-[clamp(64px,6.7vw,96px)] pb-[clamp(64px,6.7vw,96px)]"
+      aria-labelledby="compared-heading"
+    >
+      <div class="mx-auto flex max-w-[1344px] flex-col gap-[clamp(32px,4vw,56px)]">
+        <div class="flex flex-col gap-2">
+          <span class="zs-eyebrow mb-2.5">Compared</span>
+          <h2 id="compared-heading" class="text-[clamp(30px,2.8vw,40px)] leading-[1.04] font-bold tracking-[-0.03em]">
+            What the others need from you.
+          </h2>
+          <p class="text-[clamp(16px,1.2vw,17px)] leading-[1.55] text-muted-foreground text-pretty">
+            Their defaults, as published. Ours, as built.
+          </p>
+        </div>
+        {/* Competitor cells: published defaults; sources and the date last
+            verified are in src/data/privacy.ts. */}
+        <div class="relative flex flex-col">
+          <div class="zs-clit" aria-hidden="true"></div>
+          <div
+            class="zs-chead zs-crow relative py-[18px] font-mono text-[10.5px] tracking-[0.14em] uppercase text-muted-foreground"
+          >
+            <span></span>
+            <span class="flex items-center gap-[9px] font-sans text-[15px] font-bold tracking-[-0.02em] normal-case text-foreground">
+              <img src="/zerosignal-mark.svg" alt="" width="22" height="22" class="size-[22px]" />ZeroSignal
+            </span>
+            {
+              COMPETITORS.map(([name, mark]) => (
+                <span class="flex items-center gap-[9px]">
+                  <img src={mark} alt="" width="15" height="15" class="size-[15px]" />
+                  {name}
+                </span>
+              ))
+            }
+          </div>
+          {
+            COMPARED.map((r) => (
+              <div class="zs-crow relative border-t border-(--zs-line-2) py-[22px]">
+                <span class="text-[17px] font-semibold tracking-[-0.01em]">{r.label}</span>
+                <span class="zs-ccell zs-ccell-zs grid items-center gap-x-3.5 gap-y-2.5">
+                  <span class="zs-cname items-center gap-2 font-mono text-[10.5px] tracking-[0.14em] uppercase text-foreground">
+                    <img src="/zerosignal-mark.svg" alt="" width="20" height="20" class="-my-0.5 -mx-[2.5px] size-5" />
+                    ZeroSignal
+                  </span>
+                  <span class="text-[14px] text-foreground" style={dot}>
+                    {r.zs}
+                  </span>
+                </span>
+                {r.others.map((v, k) => (
+                  <span class="zs-ccell grid items-center gap-x-3.5 gap-y-2.5">
+                    <span class="zs-cname items-center gap-2 font-mono text-[10.5px] tracking-[0.14em] uppercase text-muted-foreground">
+                      <img src={COMPETITORS[k][1]} alt="" width="15" height="15" class="size-[15px]" />
+                      {COMPETITORS[k][0]}
+                    </span>
+                    <span class="text-[14px] text-muted-foreground">{v}</span>
+                  </span>
+                ))}
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <ClosingBand title="Don’t take our word for it." sub="Free to start. Everything above is architecture, not policy.">
+      <a href={DOCS.threatModel} class="zs-btn zs-btn-secondary">Threat model <span aria-hidden="true">↗</span></a>
+    </ClosingBand>
+  </main>
+</Layout>

@@ -1,0 +1,22 @@
+---
+/* Hairline rows (`.zs-prow`): title | body, 5/7 grid ≥768, stacked below. */
+interface Props {
+  rows: readonly (readonly [title: string, body: string])[]
+  /** Title clamp: 20/24 on the home privacy section, 19/24 on sub-pages. */
+  titleSize?: string
+}
+const { rows, titleSize = 'clamp(19px,1.7vw,24px)' } = Astro.props
+---
+
+<div class="flex flex-col border-b border-(--zs-line-2)">
+  {
+    rows.map(([title, body]) => (
+      <div class="zs-prow grid border-t border-(--zs-line-2) py-[clamp(20px,1.8vw,26px)]">
+        <span class="font-semibold tracking-[-0.02em]" style={`font-size:${titleSize}`}>
+          {title}
+        </span>
+        <span class="text-[clamp(15px,1.1vw,16px)] leading-[1.55] text-muted-foreground text-pretty">{body}</span>
+      </div>
+    ))
+  }
+</div>

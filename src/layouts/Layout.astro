@@ -1,0 +1,105 @@
+---
+/* Shared document shell: per-page <head> (title, meta description, canonical,
+ * Open Graph) in the INITIAL HTML, the fixed nav + mobile menu, footer, and the
+ * connect-your-tools modal island. Dark-only (class="dark" on <html>).
+ *
+ * Page-level behavior (nav scroll state, mobile menu, smooth scroll, FAQ
+ * scroll-spy, install block, catalog highlight, sky) is the plain module
+ * marketing/client.ts — not a React island. */
+import '../styles/global.css'
+import Nav from '../components/Nav.astro'
+import MobileMenu from '../components/MobileMenu.astro'
+import Footer from '../components/Footer.astro'
+import { ConnectModal } from '../marketing/connect-modal'
+import { SITE_URL, type NavPage } from '../site'
+// Returning-user hint reader, inlined first in <head> (see
+// lib/app-hint-inline.js for the CSP hash and referrer-policy constraints).
+import { APP_HINT_SCRIPT } from '../lib/app-hint'
+// Vercel Web Analytics: cookieless page views for the marketing routes only.
+// Proxied app routes are served by the app (zs-client) and never render this layout.
+import Analytics from '@vercel/analytics/astro'
+
+interface Props {
+  title: string
+  description: string
+  /** Route path, e.g. "/" or "/pricing" — builds the canonical + nav active state. */
+  path: string
+  /** Preload the star field JSON (home only). */
+  preloadStars?: boolean
+  /** Keep the page out of search results and drop its canonical and og:url (the 404). */
+  noindex?: boolean
+}
+
+const { title, description, path, preloadStars = false, noindex = false } = Astro.props
+const canonical = SITE_URL + path
+// Absolute: X and LinkedIn drop the card image on a relative path. The app
+// (zs-client) points its own og:image at this same file, so rename both.
+const ogImage = SITE_URL + '/og-image.jpg'
+const ogImageAlt = 'ZeroSignal — Private AI for you and your tools'
+const active = (path.replace(/^\/|\/$/g, '') || null) as NavPage | null
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline set:html={APP_HINT_SCRIPT} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#0b0b0d" />
+    <meta name="color-scheme" content="dark" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ZeroSignal" />
+    <meta property="og:locale" content="en_US" />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@zerosignal_ai" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    <!-- Icons -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    {/* Star field data for the home hero sky — in flight before the module runs. */}
+    {preloadStars && <link rel="preload" href="/stars-wide.json" as="fetch" crossorigin="anonymous" />}
+
+    <script>
+      import '../marketing/client.ts'
+    </script>
+  </head>
+  <body>
+    {/* `data-menu` drives the mobile menu (--open); `data-scrolling` suppresses
+        FAQ-index hover while a clicked index link's smooth scroll settles.
+        Flex column so the footer's `mt-auto` holds it to the bottom of the
+        viewport on short pages (the 404). */}
+    <div id="top" class="zs flex min-h-dvh flex-col overflow-x-clip" data-menu="0" data-scrolling="0">
+      <Nav active={active} />
+      <MobileMenu />
+      <slot />
+      <Footer />
+      {/* The one React island shared by every page: tabs, per-step copy,
+          focus/escape handling. Opens on the `zs:open-modal` event dispatched
+          by client.ts for [data-open-modal]. */}
+      <ConnectModal client:idle />
+    </div>
+    <Analytics />
+  </body>
+</html>

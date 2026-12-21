@@ -1,0 +1,153 @@
+---
+/* /pricing — hero with the receipt card, the live models table (island), how
+ * the rates work, the subscription math, closing band. */
+import Layout from '../layouts/Layout.astro'
+import AppCta from '../components/AppCta.astro'
+import ClosingBand from '../components/ClosingBand.astro'
+import HairlineRows from '../components/HairlineRows.astro'
+import SplitSection from '../components/SplitSection.astro'
+import SubpageHero from '../components/SubpageHero.astro'
+import { ModelsTable } from '../marketing/models-table'
+import { FALLBACK_ROWS } from '../data/models'
+import { DOCS } from '../site'
+
+/** Receipt rows rise in top to bottom: 0.6s, 160ms + 110ms × i (zero under reduced motion). */
+const rise = (i: number) =>
+  `animation:zsDealRise calc(0.6s * var(--zs-k)) var(--zs-ease) both;animation-delay:calc(${160 + i * 110}ms * var(--zs-k))`
+
+const RATE_ROWS: [string, string][] = [
+  ['Operators set the price', 'Independent operators list what they run and what they charge. When several offer a model, you’re routed to the cheapest.'],
+  ['A small protocol fee', 'A few percent on each message keeps the relay and the network running. It’s already inside every number on this page.'],
+  ['Frontier models pass through', 'Frontier models are served by their labs at close to list price. The lab sees the text, with nothing that names you attached.'],
+]
+---
+
+<Layout
+  title="Pricing — ZeroSignal"
+  description="Pay per message from a balance only you hold. No subscription, no minimum: live per-token rates for every model on the network, protocol fee included."
+  path="/pricing"
+>
+  <main>
+    <SubpageHero>
+      <div class="zs-phero grid">
+        <div class="flex flex-col gap-[clamp(16px,1.5vw,22px)]">
+          <span class="zs-eyebrow">Pricing</span>
+          <h1 class="text-[clamp(40px,4.2vw,60px)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
+            One question. About a third of a cent.
+          </h1>
+          <p class="max-w-[560px] text-[clamp(16px,1.3vw,19px)] leading-[1.5] text-muted-foreground text-pretty">
+            That's a typical exchange, all in. No subscription, no minimum. You hold a balance; each message draws only
+            what it uses, at the rate of whichever model you pick.
+          </p>
+          <div class="zs-ctas mt-2 flex items-center gap-3">
+            <AppCta class="zs-btn zs-btn-primary" />
+            <a href="#models" class="zs-btn zs-btn-secondary">See the rates <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+
+        {/* receipt card */}
+        <div class="zs-phero-card relative box-border w-full">
+          <div
+            class="pointer-events-none absolute -inset-6 bg-[radial-gradient(closest-side,var(--zs-glow),transparent_72%)] opacity-50 blur-[42px]"
+            aria-hidden="true"
+          ></div>
+          <div
+            class="relative rounded-[18px] bg-card px-[clamp(22px,2vw,28px)] py-[clamp(22px,1.8vw,26px)] font-mono shadow-[var(--ring-card),var(--shadow-2xl)]"
+            aria-label="One exchange, illustrative receipt"
+          >
+            <div
+              class="flex justify-between text-[11px] tracking-[0.14em] uppercase text-muted-foreground"
+              style={rise(0)}
+            >
+              <span>One exchange</span><span class="text-[12px] tracking-normal normal-case">glm-4.7</span>
+            </div>
+            <div class="mt-[22px] flex flex-col gap-2.5 text-[13px]">
+              <div class="flex justify-between" style={rise(1)}>
+                <span class="text-muted-foreground">Prompt · 1,214 tokens</span><span>$0.0009</span>
+              </div>
+              <div class="flex justify-between" style={rise(2)}>
+                <span class="text-muted-foreground">Reply · 862 tokens</span><span>$0.0023</span>
+              </div>
+              <div class="flex justify-between" style={rise(3)}>
+                <span class="text-muted-foreground">Protocol fee</span><span class="text-muted-foreground">included</span>
+              </div>
+            </div>
+            <div
+              class="mt-[18px] flex items-center justify-between border-t border-(--zs-line-2) pt-4"
+              style={rise(4)}
+            >
+              <span class="text-[11px] tracking-[0.14em] uppercase text-muted-foreground">Charged</span>
+              <span class="text-[24px] font-semibold tabular-nums text-(--zs-accent-soft)">$0.0032</span>
+            </div>
+            <div class="mt-4 text-[11px] text-muted-foreground" style={rise(5)}>settles per message · nothing renews</div>
+          </div>
+          <p class="zs-phero-note mt-3 text-right font-mono text-[11px] text-muted-foreground">
+            Illustrative · a typical glm-4.7 exchange
+          </p>
+        </div>
+      </div>
+    </SubpageHero>
+
+    {/* ---------------- models (live catalog island) ---------------- */}
+    <section
+      id="models"
+      class="zs-pad scroll-mt-[72px] border-t border-(--zs-line-2) pt-[clamp(64px,6.7vw,96px)] pb-[clamp(64px,6.7vw,96px)]"
+      aria-label="Models"
+    >
+      <div class="mx-auto max-w-[1344px]">
+        <ModelsTable client:load initialRows={[...FALLBACK_ROWS]} />
+      </div>
+    </section>
+
+    <SplitSection
+      eyebrow="How the rates work"
+      title="No tiers. No fine print."
+      body="The number in the table is the number you pay. Here’s what’s behind it."
+      link={['Run a model yourself →', DOCS.whatIsAnOperator]}
+    >
+      <HairlineRows rows={RATE_ROWS} />
+    </SplitSection>
+
+    <SplitSection
+      eyebrow="The subscription math"
+      title="Keep your twenty dollars."
+      body="Heavy use costs more; the meter only runs while you’re asking. For most people, that’s the cheaper deal, and the private one."
+    >
+      {/* two cells; the 1px grid gap over the line-2 background is the divider */}
+      <div class="zs-math grid gap-px overflow-hidden rounded-2xl bg-(--zs-line-2) shadow-(--ring-card)">
+        <div class="flex flex-col gap-[clamp(12px,1.1vw,16px)] bg-card px-[clamp(22px,2.2vw,32px)] py-[clamp(22px,2vw,28px)]">
+          <span class="font-mono text-[10.5px] tracking-[0.14em] uppercase text-muted-foreground">A flat plan, elsewhere</span>
+          <div class="flex items-baseline gap-1">
+            <span class="text-[clamp(38px,3vw,44px)] leading-none font-bold tracking-[-0.03em]">$20</span>
+            <span class="text-[15px] text-muted-foreground">/month</span>
+          </div>
+          <p class="text-[14.5px] leading-[1.55] text-muted-foreground text-pretty">
+            Charged whether you asked one question or a thousand. Tied to an account, a card, and a history of
+            everything you said.
+          </p>
+        </div>
+        <div class="flex flex-col gap-[clamp(12px,1.1vw,16px)] bg-card px-[clamp(22px,2.2vw,32px)] py-[clamp(22px,2vw,28px)]">
+          <span class="font-mono text-[10.5px] tracking-[0.14em] uppercase text-muted-foreground"
+            >ZeroSignal, a few questions a day</span
+          >
+          <div class="flex items-baseline gap-1">
+            <span class="text-[clamp(38px,3vw,44px)] leading-none font-bold tracking-[-0.03em] text-(--zs-accent-soft)"
+              >$0.29</span
+            >
+            <span class="text-[15px] text-muted-foreground">/month</span>
+          </div>
+          <p class="text-[14.5px] leading-[1.55] text-muted-foreground text-pretty">
+            About ninety exchanges on glm-4.7. Nothing on file, nothing renewing, and a balance you can withdraw.
+          </p>
+        </div>
+      </div>
+    </SplitSection>
+
+    <ClosingBand
+      title="Try it before you fund it."
+      sub="Your first questions are free. Then add $5 and watch what it actually costs."
+    >
+      <a href="/faq" class="zs-btn zs-btn-secondary">Read the FAQ <span aria-hidden="true">→</span></a>
+    </ClosingBand>
+  </main>
+</Layout>

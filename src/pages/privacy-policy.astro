@@ -1,0 +1,20 @@
+---
+/* /privacy-policy — the Privacy Policy (the legal document; /privacy is the
+ * threat-model page). Legal text, ported verbatim from the app (see
+ * src/legal/privacy-policy.tsx) and rendered to static HTML: no `client:`
+ * directive, so the text is in the served page and no JS ships. */
+import Layout from '../layouts/Layout.astro'
+import { PrivacyPolicyPage } from '../legal/privacy-policy'
+---
+
+<Layout
+  title="Privacy Policy — ZeroSignal"
+  description="How TxnLab Inc. collects, uses and discloses information in connection with ZeroSignal."
+  path="/privacy-policy"
+>
+  {/* Top padding clears the fixed nav; the article's header carries its own
+      mt-8, so this is the sub-page hero's padding less 32px. */}
+  <main class="zs-pad" style="padding-top:clamp(88px,calc(11vw - 32px),128px);padding-bottom:clamp(56px,6.7vw,96px)">
+    <PrivacyPolicyPage />
+  </main>
+</Layout>

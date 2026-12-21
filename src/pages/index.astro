@@ -1,0 +1,477 @@
+---
+/* ZeroSignal marketing home — built from the "Fluid" design.
+ *
+ * Islands discipline: everything renders as static HTML with zero client JS
+ * except the connect-your-tools modal (in Layout.astro). Page-level behavior
+ * (nav scroll state, mobile menu, install toggle + copy, catalog highlight,
+ * starfield canvas) is the plain module marketing/client.ts. */
+import Layout from '../layouts/Layout.astro'
+import AppCta from '../components/AppCta.astro'
+import ClosingBand from '../components/ClosingBand.astro'
+import DealtCard from '../components/DealtCard.astro'
+import HairlineRows from '../components/HairlineRows.astro'
+import SplitSection from '../components/SplitSection.astro'
+import { MINI_CARDS } from '../data/privacy'
+import { DOCS, guideUrl } from '../site'
+
+const INSTALL_DEFAULT = 'brew install txnlab/tap/zs-proxy'
+
+const CATALOG_ROWS = [
+  ['openai', 'anthropic', 'gemini', 'deepseek'],
+  ['qwen', 'meta', 'zai', 'mistral', 'xai'],
+  ['flux', 'minimax', 'stepfun', '+'],
+]
+const CATALOG_INITIAL_LIT = 'zai'
+const CYCLE_LOGOS = ['zai', 'qwen', 'deepseek', 'openai', 'gemini']
+
+// [height %, opacity]; the last bar carries the glow.
+const BARS: [number, number][] = [
+  [30, 0.35], [55, 0.4], [22, 0.45], [40, 0.5], [70, 0.55], [35, 0.6],
+  [18, 0.65], [48, 0.7], [26, 0.8], [60, 0.9], [100, 1],
+]
+
+const PRIVACY_ROWS: [string, string][] = [
+  ['No account database', 'Your wallet is your login. There is no table of users to leak, sell, or hand over.'],
+  ['No API keys', 'Nothing to rotate, nothing to leak in a repo, nothing that ties a request to a billing profile.'],
+  ['No company in the middle', 'The relay forwards ciphertext it can’t read. The operator gets a prompt with no name on it. Neither party holds both halves.'],
+  ['No subscription identity', 'You pay per message from a balance you control. No card on file, no monthly profile of what you use.'],
+]
+
+type Tool = {
+  name: string
+  desc: string
+  /** docs guide slug (using-the-proxy/guides/<guide>) */
+  guide: string
+  mark: string | null
+  w: number
+  h: number
+  prefix: string
+  cmd: string
+  bg?: string
+}
+const TOOLS: Tool[] = [
+  { name: 'Codex CLI', guide: 'codex', desc: 'OpenAI’s coding agent', mark: 'openai.svg', w: 18, h: 18, prefix: '$', cmd: 'zs-proxy connect codex' },
+  { name: 'opencode', guide: 'opencode', desc: 'Terminal coding agent', mark: 'opencode.svg', w: 16, h: 20, prefix: '$', cmd: 'zs-proxy connect opencode' },
+  { name: 'Hermes', guide: 'hermes', desc: 'Autonomous agent', mark: 'hermes.png', w: 24, h: 24, prefix: '$', cmd: 'zs-proxy connect hermes', bg: '#fafafa' },
+  { name: 'Pi', guide: 'pi', desc: 'Minimal coding agent', mark: 'pi.svg', w: 22, h: 22, prefix: '$', cmd: 'zs-proxy connect pi' },
+  { name: 'Aider', guide: 'aider', desc: 'Pair programming in git', mark: null, w: 0, h: 0, prefix: '$', cmd: 'zs-proxy connect aider' },
+  { name: 'OpenClaw', guide: 'openclaw', desc: 'Personal AI assistant', mark: 'openclaw.png', w: 20, h: 20, prefix: '$', cmd: 'zs-proxy connect openclaw' },
+  { name: 'Open WebUI', guide: 'open-webui', desc: 'Self-hosted chat UI', mark: 'openwebui.svg', w: 18, h: 18, prefix: '→', cmd: 'localhost:9376/v1' },
+  { name: 'SillyTavern', guide: 'sillytavern', desc: 'Roleplay front-end', mark: 'sillytavern.svg', w: 18, h: 18, prefix: '→', cmd: 'localhost:9376/v1' },
+]
+
+// Connectors strip marks, copied unmodified from zs-client's
+// src/connectors/ui/marks/ (provenance from its connector-mark.tsx). They sit
+// beside the vendors' names to say which connectors exist, and imply no
+// relationship with or endorsement by the vendors.
+// - Linear: linear-icon.svg from Linear-Brand-Assets.zip v3 (linear.app/brand),
+//   unmodified; the brand page names the icon for chip-shaped uses.
+// - Notion: notion-icon.svg, Notion's own logo SVG with a white outer stroke
+//   added so the black cube reads on a dark theme, as its
+//   favicon does.
+// - Google Drive: google-drive-icon.png, the logo Google's Drive API branding
+//   guide publishes (developers.google.com/workspace/drive/api/guides/branding,
+//   gstatic productlogos/drive_2026/v2, 128px), unmodified. The guide allows
+//   resizing only, and use "to indicate that a file is stored in Google Drive".
+// - The local folder is generic (any Markdown folder, not only Obsidian), so it
+//   gets a neutral folder glyph (inline, below) rather than any app's logo.
+const CONNECTOR_MARKS = ['linear-icon.svg', 'notion-icon.svg', 'google-drive-icon.png']
+
+const iconStroke = {
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': '1.8',
+  'stroke-linecap': 'round',
+  'stroke-linejoin': 'round',
+  'aria-hidden': 'true',
+} as const
+---
+
+<Layout
+  title="ZeroSignal — Private AI for you and your tools"
+  description="Chat in the browser, or point your editor and agents at a local proxy. No account, paid per message."
+  path="/"
+  preloadStars
+>
+  <main>
+    {/* ---------------- hero + landscape share one sky ---------------- */}
+    <div class="zs-skyzone relative overflow-hidden">
+      <div class="zs-skymask" aria-hidden="true">
+        <div id="zs-sky" class="zs-sky">
+          <canvas id="zs-stars" class="zs-skycanvas"></canvas>
+          <canvas id="zs-twinkle" class="zs-skycanvas absolute inset-0"></canvas>
+        </div>
+      </div>
+
+      <header
+        id="zs-hero"
+        class="zs-pad relative flex flex-col items-center gap-[clamp(22px,3vw,44px)] pt-[clamp(104px,12vw,184px)] pb-[clamp(48px,7vw,104px)] text-center"
+      >
+        <div
+          class="pointer-events-none absolute top-[58%] left-1/2 h-[520px] w-[min(1100px,140vw)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,var(--zs-glow-faint),transparent_62%)]"
+          aria-hidden="true"
+        ></div>
+        <div class="relative flex w-full max-w-[980px] flex-col items-center gap-[22px]">
+          <h1 class="text-[clamp(42px,7.4vw,92px)] leading-[0.98] font-bold tracking-[-0.035em] text-balance">
+            Private AI for you and your tools.
+          </h1>
+          <p class="max-w-[640px] text-[clamp(16px,1.6vw,21px)] leading-[1.45] text-muted-foreground text-pretty">
+            Chat in the browser, or point your editor and agents at a local proxy. <span class="inline-block">No account, paid per message.</span>
+          </p>
+          <div class="zs-ctas mt-2 flex items-center gap-3">
+            <AppCta class="zs-btn zs-btn-primary" />
+            <button type="button" class="zs-btn zs-btn-secondary" data-open-modal>
+              Connect your tools <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        {/* install block (≥1024 only) */}
+        <div
+          id="zs-install"
+          class="zs-install relative w-full max-w-[680px] overflow-hidden rounded-2xl bg-[oklch(0.17_0.005_286)] text-left shadow-[var(--ring-card),var(--shadow-hero),0_0_90px_var(--zs-glow-faint)]"
+        >
+          <div class="flex items-center justify-between border-b border-(--zs-line-2) py-2.5 pr-3 pl-4">
+            <span class="font-mono text-[11px] tracking-[0.08em] uppercase text-muted-foreground">Install zs-proxy</span>
+            <div class="flex gap-0.5 rounded-full bg-background p-[3px]" role="group" aria-label="Operating system">
+              <button type="button" class="zs-seg" data-os="mac" aria-pressed="true">macOS</button>
+              <button type="button" class="zs-seg" data-os="linux" aria-pressed="false">Linux</button>
+              <button type="button" class="zs-seg" data-os="win" aria-pressed="false">Windows</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-3.5 py-4 pr-3 pl-5 font-mono text-[15px]">
+            <span class="text-muted-foreground" aria-hidden="true">$</span>
+            <code id="zs-install-cmd" class="min-w-0 flex-1 truncate">{INSTALL_DEFAULT}</code>
+            <button id="zs-install-copy" type="button" class="zs-copy font-sans">Copy</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="zs-landscape" role="img" aria-label="Snow-covered mountain ridge under a starry sky"></div>
+    </div>
+
+    {/* ---------------- four feature cards ---------------- */}
+    <section class="zs-pad zs-section" aria-label="Highlights">
+      <div class="zs-cards mx-auto grid gap-[clamp(16px,1.4vw,20px)]">
+        {/* 1 · Open model catalog */}
+        <a href="/pricing#models" class="zs-card gap-[18px] p-[22px]">
+          <div class="zs-graphic @container box-border flex flex-col items-center justify-center gap-2">
+            <div
+              class="absolute inset-0 bg-[radial-gradient(ellipse_60%_70%_at_50%_50%,var(--zs-glow-faint),transparent_70%)]"
+              aria-hidden="true"
+            ></div>
+            {
+              CATALOG_ROWS.map((row) => (
+                <div class="relative flex gap-2">
+                  {row.map((n) =>
+                    n === '+' ? (
+                      <span class="zs-tile zs-tile-more">+</span>
+                    ) : (
+                      <span
+                        class:list={['zs-tile', n === CATALOG_INITIAL_LIT && 'zs-lit']}
+                        data-logo={n}
+                      >
+                        <img src={`/logos/${n}.svg`} alt="" width="18" height="18" loading="lazy" />
+                      </span>
+                    ),
+                  )}
+                </div>
+              ))
+            }
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[18px] font-semibold tracking-[-0.01em]">Open model catalog</span>
+            <p class="text-[14px] leading-[1.5] text-muted-foreground text-pretty">
+              Served by independent operators. Live prices, anyone can list.
+            </p>
+          </div>
+          <span class="zs-link mt-auto text-[14px]">Browse models →</span>
+        </a>
+
+        {/* 2 · Private by structure — two mini dealt cards (Relay · Operator) */}
+        <a href="/privacy" class="zs-card gap-[18px] p-[22px]">
+          <div class="zs-graphic box-border flex items-center justify-center pb-[18px]">
+            <div class="zs-ms">
+              {
+                MINI_CARDS.map((c, i) => (
+                  <DealtCard
+                    who={c.who}
+                    rows={c.rows}
+                    class={`zs-mc zs-mc-${i + 1}`}
+                    accent
+                    rowsGap="6.25cqw"
+                    padding="8.65cqw 9.62cqw 9.62cqw"
+                  />
+                ))
+              }
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[18px] font-semibold tracking-[-0.01em]">Private by structure</span>
+            <p class="text-[14px] leading-[1.5] text-muted-foreground text-pretty">
+              No one holds both who you are and what you asked.
+            </p>
+          </div>
+          <span class="zs-link mt-auto text-[14px]">Read the threat model →</span>
+        </a>
+
+        {/* 3 · Pay per message */}
+        <a href="/pricing" class="zs-card gap-[18px] p-[22px]">
+          <div class="zs-graphic box-border flex flex-col items-center justify-between p-3.5">
+            <div class="flex w-full max-w-[300px] items-baseline justify-between">
+              <span class="font-mono text-[10px] text-muted-foreground">balance</span>
+              <span class="font-mono text-[20px] font-semibold tracking-[-0.02em]">$15.43</span>
+            </div>
+            <div class="flex h-14 w-full max-w-[300px] items-end gap-[5px]" aria-hidden="true">
+              {
+                BARS.map(([h, o], i) => (
+                  <span
+                    class:list={[
+                      'flex-1 rounded-[2px] bg-(--zs-accent)',
+                      i === BARS.length - 1 && 'shadow-[0_0_16px_var(--zs-glow)]',
+                    ]}
+                    style={`height:${h}%;opacity:${o}`}
+                  ></span>
+                ))
+              }
+            </div>
+            <div
+              class="flex w-full max-w-[300px] justify-between gap-2 font-mono text-[10px] whitespace-nowrap text-muted-foreground"
+            >
+              <span class="truncate">opencode · 14 tool calls</span>
+              <span class="text-(--zs-accent-soft)">−$0.0054</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[18px] font-semibold tracking-[-0.01em]">Pay per message</span>
+            <p class="text-[14px] leading-[1.5] text-muted-foreground text-pretty">
+              Cents at a time from a balance only you hold. Withdraw anytime.
+            </p>
+          </div>
+          <span class="zs-link mt-auto text-[14px]">See pricing →</span>
+        </a>
+
+        {/* 4 · Drop-in OpenAI endpoint */}
+        <a href={DOCS.proxyOverview} class="zs-card gap-[18px] p-[22px]">
+          <div class="zs-graphic box-border flex flex-col items-center justify-center gap-3">
+            <div class="box-border flex w-full max-w-[340px] items-center px-3">
+              <span
+                class="grid size-8 flex-none place-items-center rounded-[9px] bg-muted font-mono text-[11px] font-semibold"
+                >&gt;_</span
+              >
+              <span class="h-0 min-w-3 flex-1 border-t-[1.5px] border-dashed border-(--zs-accent-dim)"></span>
+              <span
+                class="flex h-7 flex-none items-center rounded-full border border-(--zs-accent) bg-[color-mix(in_oklch,var(--zs-accent)_10%,transparent)] px-2.5 font-mono text-[11px] whitespace-nowrap text-(--zs-accent-soft) shadow-[0_0_20px_var(--zs-glow-faint)]"
+                >localhost:9376</span
+              >
+              <span class="h-0 min-w-3 flex-1 border-t-[1.5px] border-dashed border-(--zs-accent-dim)"></span>
+              <span class="zs-cycle zs-lit relative size-8 flex-none overflow-hidden rounded-[9px]" aria-hidden="true">
+                {
+                  CYCLE_LOGOS.map((n, i) => (
+                    <img src={`/logos/${n}.svg`} alt="" width="16" height="16" style={`animation-delay:${i * 2}s`} loading="lazy" />
+                  ))
+                }
+              </span>
+            </div>
+            <div class="flex gap-3 font-mono text-[10px] text-muted-foreground">
+              <span>your tool</span><span>·</span><span>proxy</span><span>·</span><span>any model</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[18px] font-semibold tracking-[-0.01em]">Drop-in OpenAI endpoint</span>
+            <p class="text-[14px] leading-[1.5] text-muted-foreground text-pretty">
+              Point anything that speaks the OpenAI API at localhost. No API key.
+            </p>
+          </div>
+          <span class="zs-link mt-auto text-[14px]">Proxy docs →</span>
+        </a>
+      </div>
+
+      {/* connectors strip: one row, a card below 1024 */}
+      <div class="zs-connectors mx-auto mt-8">
+        <div class="flex flex-none items-center gap-3">
+          <div class="flex gap-1.5">
+            {
+              CONNECTOR_MARKS.map((m) => (
+                <span class="grid size-8 flex-none place-items-center rounded-full bg-muted">
+                  <img
+                    src={`/logos/${m}`}
+                    alt=""
+                    width="16"
+                    height="16"
+                    class:list={['size-4', m === 'linear-icon.svg' && 'rounded-[22%]']}
+                    loading="lazy"
+                  />
+                </span>
+              ))
+            }
+            <span class="grid size-8 flex-none place-items-center rounded-full bg-muted text-muted-foreground">
+              <svg width="16" height="16" viewBox="0 0 24 24" {...iconStroke}>
+                <path
+                  d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+                ></path>
+              </svg>
+            </span>
+          </div>
+          <span
+            class="flex h-[22px] items-center rounded-full border border-[color-mix(in_oklch,var(--foreground)_20%,transparent)] px-2.5 text-[12px] font-medium"
+            >Beta</span
+          >
+        </div>
+        <p class="zs-connectors-line text-[15px] leading-[1.55] text-muted-foreground text-pretty">
+          Ask about your Linear, Notion, Google Drive or local files. Read-only, from your browser.
+        </p>
+        <a href={DOCS.connectors} class="zs-link flex-none text-[15px] whitespace-nowrap">
+          Connectors guide <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    {/* ---------------- privacy ---------------- */}
+    <SplitSection
+      id="home-privacy"
+      eyebrow="Privacy"
+      title="Trust architecture, not policy."
+      body="A policy is what a company says it won’t do. Architecture is what it can’t do. The pieces that would let anyone connect you to your prompts don’t exist."
+      link={['Read the threat model →', DOCS.threatModel]}
+      titleSize="clamp(34px,3vw,44px)"
+      gap="clamp(16px,1.5vw,22px)"
+      bodyMax="520px"
+      pad="clamp(64px,7.8vw,112px)"
+    >
+      <HairlineRows rows={PRIVACY_ROWS} titleSize="clamp(20px,1.7vw,24px)" />
+    </SplitSection>
+
+    {/* ---------------- tools ---------------- */}
+    <section class="zs-pad zs-section" aria-labelledby="tools-heading">
+      <div class="mx-auto flex max-w-[1344px] flex-col gap-[clamp(24px,2.2vw,32px)]">
+        <div class="flex flex-wrap items-end justify-between gap-6">
+          <div class="flex flex-col gap-2">
+            <span class="zs-eyebrow mb-2.5">Tools</span>
+            <h2
+              id="tools-heading"
+              class="text-[clamp(28px,2.5vw,36px)] leading-[1.05] font-bold tracking-[-0.03em] text-balance"
+            >
+              Works with the tools you already use
+            </h2>
+            <p class="text-[clamp(15px,1.1vw,16px)] leading-[1.5] text-muted-foreground text-pretty">
+              One command configures each. Anything OpenAI-compatible works by hand.
+            </p>
+          </div>
+          <a href={DOCS.guides} class="zs-link zs-tools-head-link text-[14px]">All tools and guides →</a>
+        </div>
+        <div class="zs-tools grid">
+          {
+            TOOLS.map((t) => (
+              <a href={guideUrl(t.guide)} class="zs-card min-w-0 gap-3.5 px-[22px] py-5">
+                <div class="zs-tool-head flex min-w-0 items-center gap-3">
+                  <span
+                    class="zs-tool-tile grid size-9 flex-none place-items-center rounded-[10px] bg-muted text-[16px] font-bold tracking-[-0.02em]"
+                    style={t.bg ? `background:${t.bg}` : undefined}
+                  >
+                    {t.mark ? (
+                      <img src={`/logos/${t.mark}`} alt="" width={t.w} height={t.h} style={`width:${t.w}px;height:${t.h}px`} loading="lazy" />
+                    ) : (
+                      <span aria-hidden="true">ai</span>
+                    )}
+                  </span>
+                  <div class="flex min-w-0 flex-col">
+                    <span class="text-[15px] font-semibold">{t.name}</span>
+                    <span class="truncate text-[12px] text-muted-foreground">{t.desc}</span>
+                  </div>
+                </div>
+                <span
+                  class="zs-cmd flex items-center gap-2 truncate border-t border-(--zs-line-2) pt-3 font-mono text-[12px] whitespace-nowrap text-muted-foreground"
+                >
+                  <span class="text-(--zs-accent-soft)">{t.prefix}</span>
+                  {t.cmd}
+                </span>
+              </a>
+            ))
+          }
+        </div>
+        <div class="zs-tools-cta mt-1 flex-col items-center gap-3.5">
+          <button
+            type="button"
+            class="zs-btn zs-btn-secondary h-[46px] w-full max-w-[480px] text-[15px]"
+            data-open-modal
+          >
+            Connect your tools <span aria-hidden="true">→</span>
+          </button>
+          <a href={DOCS.guides} class="zs-link text-[14px]">All tools and guides →</a>
+        </div>
+      </div>
+    </section>
+
+    {/* ---------------- three setup steps ---------------- */}
+    <section class="zs-pad zs-section" aria-label="Getting started">
+      <div class="zs-steps mx-auto grid max-w-[1040px]">
+        <div class="zs-step flex flex-col gap-3.5">
+          <div class="zs-step-head flex min-h-7 items-center gap-3">
+            <span class="grid size-7 flex-none place-items-center rounded-full bg-secondary font-mono text-[12px]">1</span>
+            <span class="text-[20px] font-semibold tracking-[-0.01em]">Create a passkey</span>
+          </div>
+          <p class="text-[15px] leading-[1.5] text-muted-foreground text-pretty">
+            Face, fingerprint, or PIN. Your browser derives a wallet only you control.
+          </p>
+          <div class="mt-1.5 flex flex-wrap gap-2">
+            <span class="zs-chip">
+              <svg width="14" height="14" viewBox="0 0 24 24" {...iconStroke}>
+                <path d="M12 10a4 4 0 0 1 4 4v6"></path><path d="M8 20v-6a4 4 0 0 1 .5-2"></path>
+                <path d="M5 17v-3a7 7 0 0 1 12-5"></path><path d="M12 6a8 8 0 0 0-7 4"></path>
+                <path d="M12 2a10 10 0 0 1 9 5.5"></path>
+              </svg>Touch ID
+            </span>
+            <span class="zs-chip">
+              <svg width="14" height="14" viewBox="0 0 24 24" {...iconStroke}>
+                <path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+                <circle cx="9" cy="10" r="1"></circle><circle cx="15" cy="10" r="1"></circle>
+                <path d="M9 15s1 1.5 3 1.5 3-1.5 3-1.5"></path>
+              </svg>Face ID
+            </span>
+            <span class="zs-chip">
+              <svg width="14" height="14" viewBox="0 0 24 24" {...iconStroke}>
+                <rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>PIN
+            </span>
+          </div>
+        </div>
+        <div class="zs-step flex flex-col gap-3.5">
+          <div class="zs-step-head flex min-h-7 items-center gap-3">
+            <span class="grid size-7 flex-none place-items-center rounded-full bg-secondary font-mono text-[12px]">2</span>
+            <span class="text-[20px] font-semibold tracking-[-0.01em]">Add funds</span>
+          </div>
+          <p class="text-[15px] leading-[1.5] text-muted-foreground text-pretty">
+            Start free, then top up by card or crypto. It lands as dollars, and $5 goes a long way.
+          </p>
+          <div class="mt-1.5 flex flex-wrap gap-2">
+            <span class="zs-chip zs-chip-hot">Free trial</span>
+            <span class="zs-chip">$5</span>
+            <span class="zs-chip">$20</span>
+            <span class="zs-chip">Crypto</span>
+          </div>
+        </div>
+        <div class="zs-step flex flex-col gap-3.5">
+          <div class="zs-step-head flex min-h-7 items-center gap-3">
+            <span class="grid size-7 flex-none place-items-center rounded-full bg-secondary font-mono text-[12px]">3</span>
+            <span class="text-[20px] font-semibold tracking-[-0.01em]">Chat, or connect a tool</span>
+          </div>
+          <p class="text-[15px] leading-[1.5] text-muted-foreground text-pretty">
+            Ask anything in the browser, or run one command so your editor shares the balance.
+          </p>
+          <div class="mt-1.5 flex flex-wrap gap-2">
+            <span class="zs-chip"><img src="/zerosignal-mark.svg" alt="" width="13" height="13" class="size-[13px]" />Chat</span>
+            <span class="zs-chip"><span class="text-muted-foreground" aria-hidden="true">$</span>zs-proxy connect</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ClosingBand title="Try it before you trust it." sub="Free to start. Pay per message when you’re ready.">
+      <button type="button" class="zs-btn zs-btn-secondary" data-open-modal>
+        Connect your tools <span aria-hidden="true">→</span>
+      </button>
+    </ClosingBand>
+  </main>
+</Layout>

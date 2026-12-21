@@ -1,0 +1,53 @@
+---
+/* The 4/8 section (`.zs-privacy`): hairline, section padding, left column
+ * (eyebrow · H2 · paragraph · optional link), right column = slot. */
+interface Props {
+  id?: string
+  eyebrow: string
+  title: string
+  body: string
+  /** Optional `.zs-link` under the paragraph: [label, href]. */
+  link?: readonly [string, string]
+  /** H2 clamp for the home privacy section is larger than the sub-pages'. */
+  titleSize?: string
+  /** Left-column gap (home uses clamp(16px,1.5vw,22px)). */
+  gap?: string
+  bodyMax?: string
+  /** Section vertical padding. */
+  pad?: string
+}
+const {
+  id,
+  eyebrow,
+  title,
+  body,
+  link,
+  titleSize = 'clamp(30px,2.8vw,40px)',
+  gap = 'clamp(14px,1.4vw,20px)',
+  bodyMax,
+  pad = 'clamp(64px,6.7vw,96px)',
+} = Astro.props
+---
+
+<section
+  id={id}
+  class:list={['zs-pad border-t border-(--zs-line-2)', id && 'scroll-mt-[72px]']}
+  style={`padding-top:${pad};padding-bottom:${pad}`}
+>
+  <div class="zs-privacy mx-auto grid max-w-[1344px] items-start">
+    <div class="flex flex-col" style={`gap:${gap}`}>
+      <span class="zs-eyebrow">{eyebrow}</span>
+      <h2 class="leading-[1.04] font-bold tracking-[-0.03em] text-balance" style={`font-size:${titleSize}`}>
+        {title}
+      </h2>
+      <p
+        class="text-[clamp(16px,1.2vw,17px)] leading-[1.55] text-muted-foreground text-pretty"
+        style={bodyMax ? `max-width:${bodyMax}` : undefined}
+      >
+        {body}
+      </p>
+      {link && <a href={link[1]} class="zs-link text-[15px]">{link[0]}</a>}
+    </div>
+    <slot />
+  </div>
+</section>

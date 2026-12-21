@@ -1,0 +1,56 @@
+---
+/* Mobile menu (<1024): backdrop + dropping panel, all keyed off the root's
+ * `--open` custom property (see global.css). Rows stagger 70ms + 30ms × i. */
+import { MENU_LINKS, MENU_FOOTER_LINKS } from '../site'
+---
+
+<button
+  id="zs-mm-backdrop"
+  class="zs-mm-backdrop fixed inset-0 z-40 cursor-default border-0 p-0"
+  type="button"
+  aria-label="Close menu"
+  tabindex="-1"
+></button>
+<div
+  id="zs-mm-panel"
+  class="zs-mm-panel fixed inset-x-0 z-55 max-h-[calc(100dvh-60px)] flex-col overflow-hidden border-b border-(--zs-line) shadow-[0_30px_60px_rgba(0,0,0,.5)]"
+  role="dialog"
+  aria-label="Menu"
+>
+  <div class="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
+    <div class="flex flex-col px-6 pt-2.5">
+      {
+        MENU_LINKS.map(([label, href], i) => (
+          <a class="zs-mm-item zs-mm-row" href={href} style={`--zs-d:${70 + i * 30}ms`}>
+            {label}
+          </a>
+        ))
+      }
+    </div>
+    <div
+      class="zs-mm-item-fade mt-2 flex items-center gap-5 border-t border-(--zs-line-2) px-6 pt-4 pb-5"
+      style="--zs-d:200ms"
+    >
+      {
+        MENU_FOOTER_LINKS.map(([label, href]) => (
+          <a href={href} class="zs-mutedlink flex items-center gap-1.5 text-[14px]">
+            {label}
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 17 17 7M8 7h9v9"></path>
+            </svg>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</div>

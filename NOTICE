@@ -1,0 +1,16 @@
+zs-website
+Copyright 2025-2026 TxnLab Inc.
+
+The source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). The license does not cover:
+
+- The ZeroSignal and TxnLab names, logos and marks (public/zerosignal-*,
+  public/favicon*, public/icon-*, public/apple-touch-icon.png,
+  public/og-image.jpg, src/components/zerosignal-logo.tsx). These are
+  trademarks of TxnLab Inc. and may not be used without permission.
+- Third-party logos under public/logos/, which belong to their owners and are
+  shown only to name the tools and models ZeroSignal works with.
+- The Terms of Service and Privacy Policy text (src/legal/), which is
+  TxnLab Inc.'s legal text and is published here for reference only.
+- The Figtree typeface, used under the SIL Open Font License 1.1 through
+  @fontsource-variable/figtree.

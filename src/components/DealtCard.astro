@@ -1,0 +1,77 @@
+---
+/* One "dealt card". The OUTER positioner (class from the caller: zs-dc zs-dc-N
+ * or zs-mc zs-mc-N) is the container every internal length is measured
+ * against, in cqw of the 208px reference card (1px = 0.4808cqw) — so the card
+ * scales continuously with no per-breakpoint type rules. Do not move the
+ * padding onto the positioner. */
+import type { DealtRow } from '../data/privacy'
+
+interface Props {
+  who: string
+  rows: readonly DealtRow[]
+  /** Positioner classes, e.g. "zs-dc zs-dc-1". */
+  class: string
+  /** Cyan title (the "ours" value) instead of gray. */
+  accent?: boolean
+  /** Deal-in animation: index for the stagger, or omit for none (home minis). */
+  dealIndex?: number
+  /** Title → rows gap: 7.69cqw on the hero cards, 6.25cqw on the home minis. */
+  rowsGap?: string
+  padding?: string
+}
+const {
+  who,
+  rows,
+  class: cls,
+  accent = false,
+  dealIndex,
+  rowsGap = '7.69cqw',
+  padding = '8.65cqw 9.62cqw',
+} = Astro.props
+
+const surface =
+  `box-sizing:border-box;background:var(--card);border-radius:7.69cqw;` +
+  `box-shadow:var(--ring-card),0 11.5cqw 28.8cqw rgba(0,0,0,0.5);padding:${padding}` +
+  (dealIndex == null
+    ? ''
+    : `;transform-origin:50% 100%;animation:zsDealRise calc(0.7s * var(--zs-k)) var(--zs-ease) both;` +
+      `animation-delay:calc(${120 + dealIndex * 110}ms * var(--zs-k))`)
+---
+
+<div class={cls} style="position:absolute">
+  <div style={surface}>
+    <span
+      class="font-mono uppercase"
+      style={`font-size:5.05cqw;letter-spacing:0.14em;color:${accent ? 'var(--zs-accent-soft)' : 'var(--muted-foreground)'}`}
+    >
+      {who}
+    </span>
+    <div class="flex flex-col" style={`gap:4.81cqw;margin-top:${rowsGap}`}>
+      {
+        rows.map(([key, value]) => (
+          <div class="grid items-center" style="grid-template-columns:25cqw minmax(0,1fr);gap:4.81cqw">
+            <span
+              class="font-mono uppercase text-muted-foreground"
+              style="font-size:4.81cqw;letter-spacing:0.08em"
+            >
+              {key}
+            </span>
+            {value ? (
+              <span
+                class="truncate font-mono text-foreground"
+                style="font-size:6.01cqw"
+              >
+                {value}
+              </span>
+            ) : (
+              <span
+                aria-label="redacted"
+                style="display:block;height:4.81cqw;border-radius:1.44cqw;background:var(--zs-line);width:80%"
+              />
+            )}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>

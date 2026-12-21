@@ -1,0 +1,59 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "zerosignal-website.vercel.app" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
+    {
+      "source": "/((?!login|chat|cli|sync|recover|migrate|dev/|connectors/|connect|debug|_serverFn/|assets/|images/|version\\.json).*)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
+        { "key": "Content-Security-Policy-Report-Only", "value": "default-src 'self'; script-src 'self' 'sha256-1BvDVWLr3QCC20uHhUDi27eDFVJpk1uMQJGIWKUks2I=' 'sha256-JUxUxoN8ByFQLNevHUr8YpBqJwEJIT94iXyv0AFnL0U=' 'sha256-xIb/Pa7FUshAu4ihwjchYcQpyCI8eS8kt40GpOAYCz8=' 'sha256-xKBggZ2csD5Lp4tQr9izOLUTCZc1Nf4gged/rUHQ2+Y=' 'sha256-yBOugoU/j1kv2k2VNTfVBs9XQwDOF5dhCEGZAa7YI1w='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }
+      ]
+    }
+  ],
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/models", "destination": "/pricing#models", "statusCode": 301 },
+    { "source": "/og-image.png", "destination": "/og-image.jpg", "statusCode": 301 },
+    {
+      "source": "/developers",
+      "destination": "https://docs.zerosignal.ai/using-the-proxy/overview",
+      "statusCode": 301
+    },
+    {
+      "source": "/how-it-works",
+      "destination": "https://docs.zerosignal.ai/concepts/life-of-a-request",
+      "statusCode": 301
+    },
+    {
+      "source": "/install.sh",
+      "destination": "https://github.com/txnlab/zs-proxy/releases/latest/download/install.sh",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    { "source": "/login",           "destination": "https://app-origin.zerosignal.ai/login" },
+    { "source": "/chat",            "destination": "https://app-origin.zerosignal.ai/chat" },
+    { "source": "/chat/:path*",     "destination": "https://app-origin.zerosignal.ai/chat/:path*" },
+    { "source": "/cli",             "destination": "https://app-origin.zerosignal.ai/cli" },
+    { "source": "/sync",            "destination": "https://app-origin.zerosignal.ai/sync" },
+    { "source": "/recover",         "destination": "https://app-origin.zerosignal.ai/recover" },
+    { "source": "/migrate",         "destination": "https://app-origin.zerosignal.ai/migrate" },
+    { "source": "/dev/:path*",      "destination": "https://app-origin.zerosignal.ai/dev/:path*" },
+    { "source": "/debug",           "destination": "https://app-origin.zerosignal.ai/debug" },
+    { "source": "/connectors/callback", "destination": "https://app-origin.zerosignal.ai/connectors/callback" },
+    { "source": "/connect",         "destination": "https://app-origin.zerosignal.ai/connect" },
+    { "source": "/_serverFn/:path*", "destination": "https://app-origin.zerosignal.ai/_serverFn/:path*" },
+    { "source": "/assets/:path*",   "destination": "https://app-origin.zerosignal.ai/assets/:path*" },
+    { "source": "/images/:path*",   "destination": "https://app-origin.zerosignal.ai/images/:path*" },
+    { "source": "/version.json",    "destination": "https://app-origin.zerosignal.ai/version.json" }
+  ]
+}

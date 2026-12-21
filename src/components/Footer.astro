@@ -1,0 +1,27 @@
+---
+/* Footer: brand + four link columns (2-col below 768, brand last). `mt-auto`
+ * holds it to the viewport bottom on short pages (Layout's root is a flex
+ * column). */
+import { FOOTER_COLS } from '../site'
+---
+
+<footer class="zs-pad mt-auto border-t border-(--zs-line-2) pt-[clamp(48px,4.4vw,64px)] pb-10">
+  <div class="zs-footer mx-auto grid max-w-[1344px] text-[14px]">
+    <div class="zs-fbrand flex flex-col gap-3.5">
+      <div class="flex items-center gap-2.5">
+        <img src="/zerosignal-mark.svg" alt="" width="24" height="24" class="-ml-1.5 size-6" />
+        <span class="text-[16px] font-bold tracking-[-0.02em]">ZeroSignal</span>
+      </div>
+      <span class="font-mono text-[11px] text-muted-foreground">© 2026 TxnLab, Inc.</span>
+    </div>
+    {
+      FOOTER_COLS.map(([heading, links]) => (
+        <div class="flex flex-col gap-2.5 text-muted-foreground">
+          <span class="font-semibold text-foreground">{heading}</span>
+          {links.map(([label, href]) => <a href={href}>{label}</a>)}
+        </div>
+      ))
+    }
+  </div>
+</footer>
+<div class="h-[clamp(40px,4vw,56px)]" aria-hidden="true"></div>

@@ -1,0 +1,65 @@
+---
+/* Fixed nav: brand · links (≥1024) · app CTA · hamburger (<1024).
+ * Scroll state (`data-scrolled`, `data-hidden`) is toggled by client.ts. */
+import { NAV_LINKS, type NavPage } from '../site'
+import AppCta from './AppCta.astro'
+
+interface Props {
+  active?: NavPage | null
+}
+const { active = null } = Astro.props as Props
+---
+
+<div class="fixed inset-x-0 top-0 z-50">
+  <nav id="zs-nav" class="zs-nav box-border flex items-center" data-scrolled="0" data-hidden="0">
+    <div class="zs-pad box-border flex w-full items-center justify-between gap-4">
+      <a href="/" aria-label="ZeroSignal home" class="flex items-center gap-2.5 text-foreground">
+        <img src="/zerosignal-mark.svg" alt="" width="26" height="26" class="size-[26px]" />
+        <span class="text-[17px] font-bold tracking-[-0.02em]">ZeroSignal</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <div class="zs-navlinks mr-3 flex items-center gap-1 text-[14px]">
+          {
+            NAV_LINKS.map(([label, href, page]) =>
+              page ? (
+                <a class="zs-navlink" href={href} data-active={page === active ? '1' : '0'} aria-current={page === active ? 'page' : undefined}>
+                  {label}
+                </a>
+              ) : (
+                <a class="zs-navlink flex items-center gap-[5px]" href={href}>
+                  {label}
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M7 17 17 7M8 7h9v9"></path>
+                  </svg>
+                </a>
+              ),
+            )
+          }
+        </div>
+        <AppCta class="zs-nav-cta" nav />
+        <button
+          id="zs-burger"
+          class="zs-burger -mr-2 size-10 cursor-pointer place-items-center border-0 bg-transparent p-0 text-muted-foreground transition-colors duration-200 ease-(--zs-ease) hover:text-foreground"
+          type="button"
+          aria-label="Toggle menu"
+          aria-expanded="false"
+          aria-controls="zs-mm-panel"
+        >
+          <span aria-hidden="true" class="relative block size-5">
+            <span class="zs-mm-bar"></span><span class="zs-mm-bar"></span><span class="zs-mm-bar"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </nav>
+</div>
