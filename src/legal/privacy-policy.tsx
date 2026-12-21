@@ -240,7 +240,9 @@ export function PrivacyPolicyPage() {
             right account. Our current partners are Unifold, for card purchases and transfers from
             another blockchain, which may include identity verification by Unifold or the payment
             providers it uses; and the Haystack Router, for exchanging one Algorand asset for
-            another. Each handles what it receives under its own privacy policy.
+            another. For these exchanges, our server may pass your account address to the
+            Haystack Router; we pass it through for that purpose and do not retain it. Each
+            handles what it receives under its own privacy policy.
           </P>
           <P>
             <Lead>Services your device connects to directly.</Lead> The application runs in your
