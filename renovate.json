@@ -1,0 +1,41 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "rangeStrategy": "pin",
+  "minimumReleaseAge": "2 days",
+  "internalChecksFilter": "strict",
+  "timezone": "America/New_York",
+  "schedule": ["before 6am on monday"],
+  "rebaseWhen": "conflicted",
+  "packageRules": [
+    {
+      "description": "One weekly PR for routine npm updates; each major gets its own.",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "minor and patch"
+    },
+    {
+      "description": "A major opens only after it is ticked in the Dependency Dashboard, so the first run does not flood the repo.",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Tools that cannot change the built site merge themselves once CI passes. Anything that reaches the build stays with a reviewer, because no test catches a heavier or differently chunked bundle.",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchPackageNames": [
+        "@types/**",
+        "typescript",
+        "vitest",
+        "@astrojs/check"
+      ],
+      "groupName": "dev tooling",
+      "automerge": true
+    },
+    {
+      "description": "One weekly PR for workflow action bumps.",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    }
+  ]
+}
