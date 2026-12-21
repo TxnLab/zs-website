@@ -36,6 +36,11 @@
       "description": "One weekly PR for workflow action bumps.",
       "matchManagers": ["github-actions"],
       "groupName": "GitHub Actions"
+    },
+    {
+      "description": "engines.node is the oldest Node the site supports, chosen by hand; Vercel reads it to pick the runtime.",
+      "matchDepTypes": ["engines"],
+      "enabled": false
     }
   ]
 }
