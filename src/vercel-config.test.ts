@@ -42,7 +42,7 @@ test('no rewrite shadows a page in src/pages', () => {
 })
 
 // A noindex must never reach zerosignal.ai: every X-Robots-Tag entry is keyed
-// to a non-production host (zerosignal-website.vercel.app, the duplicate of the
+// to a non-production host (zs-website.vercel.app, the duplicate of the
 // stitched site), never unconditional on a path.
 test('every X-Robots-Tag header is scoped to a non-production host', () => {
   const robots = headers.filter((h) =>
