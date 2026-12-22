@@ -13,7 +13,7 @@ import { ShieldCheck } from './icons'
 // Not to be confused with `/privacy`, the public threat-model page, which is a
 // marketing surface with its own copy.
 
-const EFFECTIVE_DATE = 'December 9, 2026'
+const EFFECTIVE_DATE = 'December 21, 2026'
 const SUPPORT_EMAIL = 'support@txnlab.dev'
 const SITE_URL = 'https://zerosignal.ai'
 const GOOGLE_CONNECTIONS_URL = 'https://myaccount.google.com/connections'
@@ -235,13 +235,14 @@ export function PrivacyPolicyPage() {
           <P>
             <Lead>Payment partners.</Lead> Buying with a card takes place on our payment partner’s
             own surface, under that partner’s privacy policy rather than this one. ZeroSignal does
-            not receive or store your card details. To begin a purchase, our server passes your
-            Algorand account address to the partner so the funds reach the right account; we pass
-            it through for that purpose and do not retain it. Our current partners are Coinbase,
-            for card purchases, which include that partner’s own identity verification; Exodus’s
-            XO Swap, for transfers from another blockchain; and the Haystack Router, for
-            exchanging one Algorand asset for another. Each handles what it receives under its own
-            privacy policy.
+            not receive or store your card details. To begin a purchase, the application in your
+            browser passes your Algorand account address to the partner so the funds reach the
+            right account. Our current partners are Unifold, for card purchases and transfers from
+            another blockchain, which may include identity verification by Unifold or the payment
+            providers it uses; and the Haystack Router, for exchanging one Algorand asset for
+            another. For these exchanges, our server may pass your account address to the
+            Haystack Router; we pass it through for that purpose and do not retain it. Each
+            handles what it receives under its own privacy policy.
           </P>
           <P>
             <Lead>Services your device connects to directly.</Lead> The application runs in your
